@@ -1,10 +1,9 @@
-<<<<<<< HEAD
 package com.example.employeemanagement.service;
 
-import com.example.employeemanagement.dto.CompanyDTO;
+import com.example.employeemanagement.dto.CompanyResponseDTO;
 import com.example.employeemanagement.dto.EmployeeRequestDTO;
 import com.example.employeemanagement.dto.EmployeeResponseDTO;
-import com.example.employeemanagement.dto.SalaryDTO;
+import com.example.employeemanagement.dto.SalaryResponseDTO;
 import com.example.employeemanagement.entity.Company;
 import com.example.employeemanagement.entity.Employee;
 import com.example.employeemanagement.entity.Salary;
@@ -13,8 +12,8 @@ import com.example.employeemanagement.repository.EmployeeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class EmployeeService {
@@ -25,157 +24,133 @@ public class EmployeeService {
     @Autowired
     private CompanyRepository companyRepository;
 
-    // Save Employee
-    public EmployeeResponseDTO saveEmployee(EmployeeRequestDTO dto) {
+    public EmployeeResponseDTO createEmployee(EmployeeRequestDTO request) {
 
-        Company company = companyRepository.findById(dto.getCompanyId())
-                .orElseThrow(() -> new RuntimeException("Company not found"));
+        if (employeeRepository.existsByEmail(request.getEmail())) {
+            throw new RuntimeException("Email already exists");
+        }
+
+        Company company = companyRepository.findById(request.getCompanyId())
+                .orElseThrow(() -> new RuntimeException("Company Not Found"));
 
         Employee employee = new Employee();
-        employee.setName(dto.getName());
-        employee.setDepartment(dto.getDepartment());
-        employee.setEmail(dto.getEmail());
-        employee.setPhone(dto.getPhone());
+
+        employee.setFirstName(request.getFirstName());
+        employee.setLastName(request.getLastName());
+        employee.setEmail(request.getEmail());
+        employee.setPhone(request.getPhone());
+        employee.setDesignation(request.getDesignation());
+        employee.setDateOfJoining(request.getDateOfJoining());
+        employee.setStatus(request.getStatus());
         employee.setCompany(company);
-
-        Salary salary = new Salary();
-        salary.setBasicSalary(dto.getBasicSalary());
-        salary.setBonus(dto.getBonus());
-        salary.setTotalSalary(dto.getBasicSalary() + dto.getBonus());
-
-        salary.setEmployee(employee);
-        employee.setSalary(salary);
 
         Employee savedEmployee = employeeRepository.save(employee);
 
-        return convertToDTO(savedEmployee);
+        return mapToResponse(savedEmployee);
     }
 
-    // Get All Employees
     public List<EmployeeResponseDTO> getAllEmployees() {
-        return employeeRepository.findAll()
-                .stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
+
+        List<Employee> employees = employeeRepository.findAll();
+
+        List<EmployeeResponseDTO> responseList = new ArrayList<>();
+
+        for (Employee employee : employees) {
+            responseList.add(mapToResponse(employee));
+        }
+
+        return responseList;
     }
 
-    // Get Employee By Id
     public EmployeeResponseDTO getEmployeeById(Long id) {
 
         Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+                .orElseThrow(() -> new RuntimeException("Employee Not Found"));
 
-        return convertToDTO(employee);
+        return mapToResponse(employee);
     }
 
-    // Update Employee
-    public EmployeeResponseDTO updateEmployee(Long id, EmployeeRequestDTO dto) {
+    public EmployeeResponseDTO updateEmployee(Long id, EmployeeRequestDTO request) {
 
         Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+                .orElseThrow(() -> new RuntimeException("Employee Not Found"));
 
-        employee.setName(dto.getName());
-        employee.setDepartment(dto.getDepartment());
-        employee.setEmail(dto.getEmail());
-        employee.setPhone(dto.getPhone());
+        Company company = companyRepository.findById(request.getCompanyId())
+                .orElseThrow(() -> new RuntimeException("Company Not Found"));
 
-        Company company = companyRepository.findById(dto.getCompanyId())
-                .orElseThrow(() -> new RuntimeException("Company not found"));
-
+        employee.setFirstName(request.getFirstName());
+        employee.setLastName(request.getLastName());
+        employee.setEmail(request.getEmail());
+        employee.setPhone(request.getPhone());
+        employee.setDesignation(request.getDesignation());
+        employee.setDateOfJoining(request.getDateOfJoining());
+        employee.setStatus(request.getStatus());
         employee.setCompany(company);
-
-        if (employee.getSalary() != null) {
-            employee.getSalary().setBasicSalary(dto.getBasicSalary());
-            employee.getSalary().setBonus(dto.getBonus());
-            employee.getSalary().setTotalSalary(dto.getBasicSalary() + dto.getBonus());
-        }
 
         Employee updatedEmployee = employeeRepository.save(employee);
 
-        return convertToDTO(updatedEmployee);
+        return mapToResponse(updatedEmployee);
     }
 
-    // Delete Employee
-    public void deleteEmployee(Long id) {
-        employeeRepository.deleteById(id);
+    public String deleteEmployee(Long id) {
+
+        Employee employee = employeeRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Employee Not Found"));
+
+        employeeRepository.delete(employee);
+
+        return "Employee Deleted Successfully";
     }
 
-    // Common DTO Conversion Method
-    private EmployeeResponseDTO convertToDTO(Employee employee) {
+    private EmployeeResponseDTO mapToResponse(Employee employee) {
 
-        EmployeeResponseDTO dto = new EmployeeResponseDTO();
+        EmployeeResponseDTO response = new EmployeeResponseDTO();
 
-        dto.setId(employee.getId());
-        dto.setName(employee.getName());
-        dto.setDepartment(employee.getDepartment());
-        dto.setEmail(employee.getEmail());
-        dto.setPhone(employee.getPhone());
+        response.setId(employee.getId());
+        response.setFirstName(employee.getFirstName());
+        response.setLastName(employee.getLastName());
+        response.setEmail(employee.getEmail());
+        response.setPhone(employee.getPhone());
+        response.setDesignation(employee.getDesignation());
+        response.setDateOfJoining(employee.getDateOfJoining());
+        response.setStatus(employee.getStatus());
 
         if (employee.getCompany() != null) {
-            CompanyDTO companyDTO = new CompanyDTO();
+
+            CompanyResponseDTO companyDTO = new CompanyResponseDTO();
+
             companyDTO.setId(employee.getCompany().getId());
             companyDTO.setCompanyName(employee.getCompany().getCompanyName());
-            companyDTO.setLocation(employee.getCompany().getLocation());
+            companyDTO.setEmail(employee.getCompany().getEmail());
+            companyDTO.setPhone(employee.getCompany().getPhone());
+            companyDTO.setWebsite(employee.getCompany().getWebsite());
+            companyDTO.setAddress(employee.getCompany().getAddress());
+            companyDTO.setCity(employee.getCompany().getCity());
+            companyDTO.setState(employee.getCompany().getState());
+            companyDTO.setCountry(employee.getCompany().getCountry());
 
-            dto.setCompany(companyDTO);
+            response.setCompany(companyDTO);
         }
 
         if (employee.getSalary() != null) {
-            SalaryDTO salaryDTO = new SalaryDTO();
-            salaryDTO.setId(employee.getSalary().getId());
-            salaryDTO.setBasicSalary(employee.getSalary().getBasicSalary());
-            salaryDTO.setBonus(employee.getSalary().getBonus());
-            salaryDTO.setTotalSalary(employee.getSalary().getTotalSalary());
 
-            dto.setSalary(salaryDTO);
+            Salary salary = employee.getSalary();
+
+            SalaryResponseDTO salaryDTO = new SalaryResponseDTO();
+
+            salaryDTO.setId(salary.getId());
+            salaryDTO.setBasicSalary(salary.getBasicSalary());
+            salaryDTO.setHra(salary.getHra());
+            salaryDTO.setSpecialAllowance(salary.getSpecialAllowance());
+            salaryDTO.setPerformanceBonus(salary.getPerformanceBonus());
+            salaryDTO.setPf(salary.getPf());
+            salaryDTO.setProfessionalTax(salary.getProfessionalTax());
+            salaryDTO.setIncomeTax(salary.getIncomeTax());
+            salaryDTO.setTotalSalary(salary.getTotalSalary());
+
+            response.setSalary(salaryDTO);
         }
 
-        return dto;
+        return response;
     }
-=======
-package com.example.employeemanagement.service;
-
-import com.example.employeemanagement.entity.Employee;
-import com.example.employeemanagement.repository.EmployeeRepository;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.Optional;
-
-@Service
-public class EmployeeService {
-
-    @Autowired
-    private EmployeeRepository employeeRepository;
-
-    public Employee saveEmployee(Employee employee) {
-        return employeeRepository.save(employee);
-    }
-
-    public List<Employee> getAllEmployees() {
-        return employeeRepository.findAll();
-    }
-
-    public Optional<Employee> getEmployeeById(Long id) {
-        return employeeRepository.findById(id);
-    }
-
-    public Employee updateEmployee(Long id, Employee employeeDetails) {
-
-        Employee employee = employeeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
-
-        employee.setName(employeeDetails.getName());
-        employee.setEmail(employeeDetails.getEmail());
-        employee.setDepartment(employeeDetails.getDepartment());
-
-        return employeeRepository.save(employee);
-    }
-
-    public void deleteEmployee(Long id) {
-        employeeRepository.deleteById(id);
-    }
->>>>>>> 16dc1c6055b52b936cbf1f5eea155d7217ba0c0c
 }

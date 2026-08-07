@@ -1,44 +1,70 @@
 package com.example.employeemanagement.controller;
 
-import com.example.employeemanagement.entity.Company;
+import com.example.employeemanagement.dto.CompanyRequestDTO;
+import com.example.employeemanagement.dto.CompanyResponseDTO;
 import com.example.employeemanagement.service.CompanyService;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/companies")
 public class CompanyController {
 
-    @Autowired
-    private CompanyService companyService;
+    private final CompanyService companyService;
+
+    public CompanyController(CompanyService companyService) {
+        this.companyService = companyService;
+    }
+
 
     @PostMapping
-    public Company addCompany(@RequestBody Company company) {
-        return companyService.saveCompany(company);
+    public ResponseEntity<CompanyResponseDTO> createCompany(
+            @RequestBody CompanyRequestDTO companyRequestDTO) {
+
+        return ResponseEntity.ok(
+                companyService.createCompany(companyRequestDTO)
+        );
     }
+
 
     @GetMapping
-    public List<Company> getAllCompanies() {
-        return companyService.getAllCompanies();
+    public ResponseEntity<List<CompanyResponseDTO>> getAllCompanies() {
+
+        return ResponseEntity.ok(
+                companyService.getAllCompanies()
+        );
     }
+
 
     @GetMapping("/{id}")
-    public Optional<Company> getCompanyById(@PathVariable Long id) {
-        return companyService.getCompanyById(id);
+    public ResponseEntity<CompanyResponseDTO> getCompanyById(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                companyService.getCompanyById(id)
+        );
     }
+
 
     @PutMapping("/{id}")
-    public Company updateCompany(@PathVariable Long id,
-                                 @RequestBody Company company) {
-        return companyService.updateCompany(id, company);
+    public ResponseEntity<CompanyResponseDTO> updateCompany(
+            @PathVariable Long id,
+            @RequestBody CompanyRequestDTO companyRequestDTO) {
+
+        return ResponseEntity.ok(
+                companyService.updateCompany(id, companyRequestDTO)
+        );
     }
 
+
     @DeleteMapping("/{id}")
-    public String deleteCompany(@PathVariable Long id) {
-        companyService.deleteCompany(id);
-        return "Company Deleted Successfully";
+    public ResponseEntity<String> deleteCompany(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                companyService.deleteCompany(id)
+        );
     }
 }

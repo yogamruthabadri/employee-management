@@ -1,112 +1,104 @@
-<<<<<<< HEAD
 package com.example.employeemanagement.service;
 
 import com.example.employeemanagement.entity.Employee;
 import com.example.employeemanagement.entity.Salary;
 import com.example.employeemanagement.repository.EmployeeRepository;
 import com.example.employeemanagement.repository.SalaryRepository;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class SalaryService {
 
-    @Autowired
-    private SalaryRepository salaryRepository;
+    private final SalaryRepository salaryRepository;
+    private final EmployeeRepository employeeRepository;
 
-    @Autowired
-    private EmployeeRepository employeeRepository;
-
-    public Salary saveSalary(Long employeeId, Salary salary) {
+    public SalaryService(SalaryRepository salaryRepository,
+                         EmployeeRepository employeeRepository) {
+        this.salaryRepository = salaryRepository;
+        this.employeeRepository = employeeRepository;
+    }
+    public Salary createSalary(Long employeeId, Salary salary) {
 
         Employee employee = employeeRepository.findById(employeeId)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("Employee not found with id : " + employeeId)
+                );
 
         salary.setEmployee(employee);
+        employee.setSalary(salary);
 
-        return salaryRepository.save(salary);
+        calculateTotalSalary(salary);
+
+        Salary savedSalary = salaryRepository.save(salary);
+
+        employeeRepository.save(employee);
+
+        return savedSalary;
     }
 
     public List<Salary> getAllSalary() {
         return salaryRepository.findAll();
     }
 
-    public Optional<Salary> getSalaryById(Long id) {
-        return salaryRepository.findById(id);
+    public Salary getSalaryById(Long id) {
+        return salaryRepository.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Salary not found with id : " + id)
+                );
     }
 
     public Salary updateSalary(Long id, Salary salaryDetails) {
 
         Salary salary = salaryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Salary not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("Salary not found with id : " + id)
+                );
 
         salary.setBasicSalary(salaryDetails.getBasicSalary());
-        salary.setBonus(salaryDetails.getBonus());
+        salary.setHra(salaryDetails.getHra());
+        salary.setSpecialAllowance(salaryDetails.getSpecialAllowance());
+        salary.setPerformanceBonus(salaryDetails.getPerformanceBonus());
+        salary.setPf(salaryDetails.getPf());
+        salary.setProfessionalTax(salaryDetails.getProfessionalTax());
+        salary.setIncomeTax(salaryDetails.getIncomeTax());
+
+        calculateTotalSalary(salary);
 
         return salaryRepository.save(salary);
     }
 
-    public void deleteSalary(Long id) {
-        salaryRepository.deleteById(id);
-    }
-=======
-package com.example.employeemanagement.service;
-
-import com.example.employeemanagement.entity.Employee;
-import com.example.employeemanagement.entity.Salary;
-import com.example.employeemanagement.repository.EmployeeRepository;
-import com.example.employeemanagement.repository.SalaryRepository;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.Optional;
-
-@Service
-public class SalaryService {
-
-    @Autowired
-    private SalaryRepository salaryRepository;
-
-    @Autowired
-    private EmployeeRepository employeeRepository;
-
-    public Salary saveSalary(Long employeeId, Salary salary) {
-
-        Employee employee = employeeRepository.findById(employeeId)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
-
-        salary.setEmployee(employee);
-
-        return salaryRepository.save(salary);
-    }
-
-    public List<Salary> getAllSalary() {
-        return salaryRepository.findAll();
-    }
-
-    public Optional<Salary> getSalaryById(Long id) {
-        return salaryRepository.findById(id);
-    }
-
-    public Salary updateSalary(Long id, Salary salaryDetails) {
+    public String deleteSalary(Long id) {
 
         Salary salary = salaryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Salary not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("Salary not found with id : " + id)
+                );
 
-        salary.setBasicSalary(salaryDetails.getBasicSalary());
-        salary.setBonus(salaryDetails.getBonus());
+        Employee employee = salary.getEmployee();
 
-        return salaryRepository.save(salary);
+        if (employee != null) {
+            employee.setSalary(null);
+            employeeRepository.save(employee);
+        }
+
+        salaryRepository.delete(salary);
+
+        return "Salary deleted successfully";
     }
 
-    public void deleteSalary(Long id) {
-        salaryRepository.deleteById(id);
+    private void calculateTotalSalary(Salary salary) {
+
+        int totalSalary =
+                salary.getBasicSalary()
+                        + salary.getHra()
+                        + salary.getSpecialAllowance()
+                        + salary.getPerformanceBonus()
+                        - salary.getPf()
+                        - salary.getProfessionalTax()
+                        - salary.getIncomeTax();
+
+        salary.setTotalSalary(totalSalary);
     }
->>>>>>> 16dc1c6055b52b936cbf1f5eea155d7217ba0c0c
 }

@@ -1,73 +1,97 @@
 package com.example.employeemanagement.dto;
 
+import java.time.LocalDate;
+
 public class EmployeeResponseDTO {
 
     private Long id;
-    private String name;
-    private String department;
+    private String firstName;
+    private String lastName;
     private String email;
     private String phone;
-
-    private CompanyDTO company;
-
-    private SalaryDTO salary;
-
-    public EmployeeResponseDTO() {
-    }
+    private String designation;
+    private LocalDate dateOfJoining;
+    private String status;
+    private CompanyResponseDTO company;
+    private SalaryResponseDTO salary;
 
     public Long getId() {
         return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getDepartment() {
-        return department;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public CompanyDTO getCompany() {
-        return company;
-    }
-
-    public SalaryDTO getSalary() {
-        return salary;
     }
 
     public void setId(Long id) {
         this.id = id;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public String getFirstName() {
+        return firstName;
     }
 
-    public void setDepartment(String department) {
-        this.department = department;
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public String getEmail() {
+        return email;
     }
 
     public void setEmail(String email) {
         this.email = email;
     }
 
+    public String getPhone() {
+        return phone;
+    }
+
     public void setPhone(String phone) {
         this.phone = phone;
     }
 
-    public void setCompany(CompanyDTO company) {
+    public String getDesignation() {
+        return designation;
+    }
+
+    public void setDesignation(String designation) {
+        this.designation = designation;
+    }
+
+    public LocalDate getDateOfJoining() {
+        return dateOfJoining;
+    }
+
+    public void setDateOfJoining(LocalDate dateOfJoining) {
+        this.dateOfJoining = dateOfJoining;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public CompanyResponseDTO getCompany() {
+        return company;
+    }
+
+    public void setCompany(CompanyResponseDTO company) {
         this.company = company;
     }
 
-    public void setSalary(SalaryDTO salary) {
+    public SalaryResponseDTO getSalary() {
+        return salary;
+    }
+
+    public void setSalary(SalaryResponseDTO salary) {
         this.salary = salary;
     }
 }

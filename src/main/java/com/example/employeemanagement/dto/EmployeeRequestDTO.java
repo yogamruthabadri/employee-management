@@ -1,34 +1,32 @@
 package com.example.employeemanagement.dto;
 
+import java.time.LocalDate;
+
 public class EmployeeRequestDTO {
 
-    private String name;
-    private String department;
+    private String firstName;
+    private String lastName;
     private String email;
     private String phone;
-
+    private String designation;
+    private LocalDate dateOfJoining;
+    private String status;
     private Long companyId;
 
-    private Double basicSalary;
-    private Double bonus;
-
-    public EmployeeRequestDTO() {
+    public String getFirstName() {
+        return firstName;
     }
 
-    public String getName() {
-        return name;
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public String getLastName() {
+        return lastName;
     }
 
-    public String getDepartment() {
-        return department;
-    }
-
-    public void setDepartment(String department) {
-        this.department = department;
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
     }
 
     public String getEmail() {
@@ -47,27 +45,35 @@ public class EmployeeRequestDTO {
         this.phone = phone;
     }
 
+    public String getDesignation() {
+        return designation;
+    }
+
+    public void setDesignation(String designation) {
+        this.designation = designation;
+    }
+
+    public LocalDate getDateOfJoining() {
+        return dateOfJoining;
+    }
+
+    public void setDateOfJoining(LocalDate dateOfJoining) {
+        this.dateOfJoining = dateOfJoining;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
     public Long getCompanyId() {
         return companyId;
     }
 
     public void setCompanyId(Long companyId) {
         this.companyId = companyId;
-    }
-
-    public Double getBasicSalary() {
-        return basicSalary;
-    }
-
-    public void setBasicSalary(Double basicSalary) {
-        this.basicSalary = basicSalary;
-    }
-
-    public Double getBonus() {
-        return bonus;
-    }
-
-    public void setBonus(Double bonus) {
-        this.bonus = bonus;
     }
 }

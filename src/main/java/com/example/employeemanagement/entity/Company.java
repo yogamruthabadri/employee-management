@@ -1,11 +1,10 @@
 package com.example.employeemanagement.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-
 import java.util.List;
 
 @Entity
+@Table(name = "companies")
 public class Company {
 
     @Id
@@ -14,23 +13,30 @@ public class Company {
 
     private String companyName;
 
-    private String location;
+    @Column(unique = true)
+    private String email;
+
+    private String phone;
+
+    private String website;
+
+    private String address;
+
+    private String city;
+
+    private String state;
+
+    private String country;
 
     @OneToMany(mappedBy = "company", cascade = CascadeType.ALL)
-    @JsonIgnore
     private List<Employee> employees;
-
-    public Company() {
-    }
-
-    public Company(Long id, String companyName, String location) {
-        this.id = id;
-        this.companyName = companyName;
-        this.location = location;
-    }
 
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getCompanyName() {
@@ -41,12 +47,60 @@ public class Company {
         this.companyName = companyName;
     }
 
-    public String getLocation() {
-        return location;
+    public String getEmail() {
+        return email;
     }
 
-    public void setLocation(String location) {
-        this.location = location;
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getWebsite() {
+        return website;
+    }
+
+    public void setWebsite(String website) {
+        this.website = website;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getState() {
+        return state;
+    }
+
+    public void setState(String state) {
+        this.state = state;
+    }
+
+    public String getCountry() {
+        return country;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
     }
 
     public List<Employee> getEmployees() {
@@ -57,3 +111,30 @@ public class Company {
         this.employees = employees;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
